@@ -1,0 +1,519 @@
+<!DOCTYPE html>  
+<html lang="en">  
+<head>  
+    <meta charset="UTF-8">  
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">  
+    <title> Love Letter For My Wife Neetu</title>  
+    <style>  
+        @import url('https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Nunito:wght@300;400;600&display=swap');  
+  
+        :root {  
+            --primary-pink: #ff8fa3;  
+            --soft-pink: #ffc2d1;  
+            --deep-pink: #fb6f92;  
+            --white: #ffffff;  
+            --text-color: #590d22;  
+            --glass-bg: rgba(255, 255, 255, 0.75);  
+            --glass-border: rgba(255, 255, 255, 0.9);  
+        }  
+  
+        * {  
+            margin: 0;  
+            padding: 0;  
+            box-sizing: border-box;  
+        }  
+  
+        body {  
+            background: linear-gradient(135deg, #fff0f3 0%, #ffccd5 100%);  
+            font-family: 'Nunito', sans-serif;  
+            height: 100vh;  
+            width: 100vw;  
+            overflow: hidden; /* Prevent scrolling for full immersion */  
+            display: flex;  
+            justify-content: center;  
+            align-items: center;  
+            color: var(--text-color);  
+            position: relative;  
+        }  
+  
+        /* Canvas for falling roses */  
+        #roseCanvas {  
+            position: absolute;  
+            top: 0;  
+            left: 0;  
+            width: 100%;  
+            height: 100%;  
+            z-index: 1;  
+            pointer-events: none; /* Let clicks pass through to UI */  
+        }  
+  
+        /* Main Container */  
+        .container {  
+            position: relative;  
+            z-index: 10;  
+            width: 90%;  
+            max-width: 500px;  
+            text-align: center;  
+            perspective: 1000px;  
+        }  
+  
+        /* Initial Interactive Heart Button */  
+        .heart-wrapper {  
+            cursor: pointer;  
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);  
+            display: flex;  
+            flex-direction: column;  
+            align-items: center;  
+            gap: 1rem;  
+        }  
+  
+        .heart-wrapper:hover {  
+            transform: scale(1.1);  
+        }  
+  
+        .heart-btn {  
+            width: 100px;  
+            height: 100px;  
+            background-color: var(--deep-pink);  
+            display: inline-flex;  
+            justify-content: center;  
+            align-items: center;  
+            font-size: 40px;  
+            color: white;  
+            border-radius: 50%;  
+            box-shadow: 0 10px 25px rgba(251, 111, 146, 0.4);  
+            animation: pulse 1.5s infinite;  
+            position: relative;  
+        }  
+  
+        .heart-btn::after {  
+            content: '';  
+            position: absolute;  
+            width: 100%;  
+            height: 100%;  
+            border-radius: 50%;  
+            border: 2px solid var(--deep-pink);  
+            opacity: 0;  
+            animation: ripple 1.5s infinite;  
+        }  
+  
+        .tap-text {  
+            font-family: 'Dancing Script', cursive;  
+            font-size: 1.5rem;  
+            color: var(--deep-pink);  
+            opacity: 0.9;  
+        }  
+  
+        /* The Letter Card (Hidden Initially) */  
+        .letter-card {  
+            position: absolute;  
+            top: 50%;  
+            left: 50%;  
+            transform: translate(-50%, -50%) scale(0);  
+            width: 100%;  
+            background: var(--glass-bg);  
+            backdrop-filter: blur(12px);  
+            -webkit-backdrop-filter: blur(12px);  
+            border: 2px solid var(--glass-border);  
+            border-radius: 20px;  
+            padding: 2rem;  
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);  
+            opacity: 0;  
+            transition: all 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55);  
+            pointer-events: none; /* Disable clicks when hidden */  
+            max-height: 85vh;  
+            overflow-y: auto;  
+        }  
+  
+        .letter-card.active {  
+            transform: translate(-50%, -50%) scale(1);  
+            opacity: 1;  
+            pointer-events: all;  
+        }  
+  
+        .letter-header {  
+            margin-bottom: 1.5rem;  
+        }  
+  
+        .letter-header h1 {  
+            font-family: 'Dancing Script', cursive;  
+            font-size: 3rem;  
+            color: var(--deep-pink);  
+            margin-bottom: 0.5rem;  
+            text-shadow: 2px 2px 0px rgba(255,255,255,0.5);  
+        }  
+  
+        .letter-sub {  
+            font-size: 0.9rem;  
+            text-transform: uppercase;  
+            letter-spacing: 2px;  
+            color: #888;  
+        }  
+  
+        .letter-body {  
+            font-size: 1.1rem;  
+            line-height: 1.8;  
+            text-align: left;  
+            margin-bottom: 2rem;  
+        }  
+  
+        .letter-body p {  
+            margin-bottom: 1rem;  
+        }  
+  
+        .highlight {  
+            color: var(--deep-pink);  
+            font-weight: 600;  
+        }  
+  
+        .signature {  
+            text-align: right;  
+            font-family: 'Dancing Script', cursive;  
+            font-size: 1.8rem;  
+            margin-top: 1rem;  
+            color: var(--text-color);  
+            line-height: 1.4;  
+        }  
+  
+        /* Decorative Elements inside card */  
+        .decoration-line {  
+            height: 4px;  
+            width: 100%;  
+            background: linear-gradient(90deg, transparent, var(--soft-pink), transparent);  
+            margin: 1.5rem 0;  
+            border-radius: 2px;  
+        }  
+  
+        /* Interactive Footer inside Card */  
+        .card-actions {  
+            display: flex;  
+            justify-content: center;  
+            gap: 1rem;  
+        }  
+  
+        .action-btn {  
+            background: white;  
+            border: 1px solid var(--primary-pink);  
+            color: var(--deep-pink);  
+            padding: 0.5rem 1.2rem;  
+            border-radius: 50px;  
+            cursor: pointer;  
+            font-family: 'Nunito', sans-serif;  
+            font-weight: 600;  
+            transition: all 0.3s ease;  
+            display: flex;  
+            align-items: center;  
+            gap: 5px;  
+        }  
+  
+        .action-btn:hover {  
+            background: var(--deep-pink);  
+            color: white;  
+            transform: translateY(-2px);  
+            box-shadow: 0 5px 15px rgba(251, 111, 146, 0.3);  
+        }  
+  
+        /* Animations */  
+        @keyframes pulse {  
+            0% { transform: scale(1); }  
+            50% { transform: scale(1.1); }  
+            100% { transform: scale(1); }  
+        }  
+  
+        @keyframes ripple {  
+            0% { transform: scale(1); opacity: 0.8; }  
+            100% { transform: scale(1.6); opacity: 0; }  
+        }  
+  
+        /* Scrollbar styling for the letter */  
+        .letter-card::-webkit-scrollbar {  
+            width: 6px;  
+        }  
+        .letter-card::-webkit-scrollbar-track {  
+            background: rgba(0,0,0,0.05);  
+            border-radius: 3px;  
+        }  
+        .letter-card::-webkit-scrollbar-thumb {  
+            background: var(--primary-pink);  
+            border-radius: 3px;  
+        }  
+  
+        /* Floating Interaction Hint */  
+        .tap-hint {  
+            position: fixed;  
+            bottom: 20px;  
+            width: 100%;  
+            text-align: center;  
+            font-size: 0.8rem;  
+            color: rgba(89, 13, 34, 0.5);  
+            pointer-events: none;  
+            animation: fadeInOut 3s infinite;  
+        }  
+  
+        @keyframes fadeInOut {  
+            0%, 100% { opacity: 0.3; }  
+            50% { opacity: 0.8; }  
+        }  
+  
+    </style>  
+</head>  
+<body>  
+  
+    <!-- Canvas Background -->  
+    <canvas id="roseCanvas"></canvas>  
+  
+    <!-- Main Interaction Container -->  
+    <main class="container">  
+          
+        <!-- The Heart Button to Open Letter -->  
+        <div class="heart-wrapper" id="openBtn">  
+            <div class="heart-btn">  
+                ❤  
+            </div>  
+            <div class="tap-text">Tap to Open</div>  
+        </div>  
+  
+        <!-- The Actual Letter Content -->  
+        <article class="letter-card" id="letterCard">  
+            <header class="letter-header">  
+                <h1>My Dearest Neetu</h1>  
+                <div class="letter-sub">A Love Letter Just For You</div>  
+            </header>  
+  
+            <div class="decoration-line"></div>  
+  
+            <div class="letter-body">  
+                <p>To the woman who colors my world with the shades of <span class="highlight">love</span> and joy.</p>  
+                  
+                <p>Every moment with you feels like a beautiful dream I never want to wake up from. Your smile is my sunshine, and your laugh is the sweetest melody my heart has ever known.</p>  
+                  
+                <p>I wanted to create something special for you—something as beautiful and vibrant as the love I feel for you. Just like these roses falling gently, my love for you will never stop blooming.</p>  
+                  
+                <p>Thank you for being my partner, my best friend, and my everything. I love you more than words could ever express.</p>  
+                  
+                <p>Forever and always yours...</p>  
+            </div>  
+  
+            <div class="signature">  
+                Your Husband,<br>Anubhav  
+            </div>  
+  
+            <div class="card-actions">  
+                <button class="action-btn" id="burstBtn">  
+                    <span>🌹</span> Send Love  
+                </button>  
+                <button class="action-btn" id="closeBtn">  
+                    <span>✉</span> Close  
+                </button>  
+            </div>  
+        </article>  
+  
+    </main>  
+  
+    <div class="tap-hint">Tap anywhere on the screen to sprinkle roses</div>  
+  
+    <script>  
+        /**  
+         * Updated Logic for Realistic Falling Roses  
+         */  
+        const canvas = document.getElementById('roseCanvas');  
+        const ctx = canvas.getContext('2d');  
+          
+        let width, height;  
+        let roses = [];  
+        const roseColors = ['#ff8fa3', '#fb6f92', '#ff5d8f', '#c9184a', '#a4133c', '#fff0f3'];  
+  
+        function resize() {  
+            width = canvas.width = window.innerWidth;  
+            height = canvas.height = window.innerHeight;  
+        }  
+  
+        /**  
+         * Function to draw a single Rose shape on the canvas context  
+         * Uses layered ellipses to create a petal effect  
+         */  
+        function drawRoseShape(ctx, x, y, size, color) {  
+            ctx.save();  
+            ctx.translate(x, y);  
+            ctx.scale(size / 30, size / 30); // Normalize size  
+  
+            // Draw Outer Petals (5 ellipses rotated)  
+            ctx.fillStyle = color;  
+            for (let i = 0; i < 5; i++) {  
+                ctx.beginPath();  
+                // Draw an ellipse offset from center to look like a petal  
+                ctx.ellipse(0, -10, 6, 12, 0, 0, Math.PI * 2);  
+                ctx.fill();  
+                ctx.rotate((Math.PI * 2) / 5);  
+            }  
+  
+            // Draw Inner Petals (Smaller, darker pink/red)  
+            ctx.fillStyle = '#800f2f'; // Dark center  
+            for (let i = 0; i < 3; i++) {  
+                ctx.beginPath();  
+                ctx.ellipse(0, -6, 4, 8, 0, 0, Math.PI * 2);  
+                ctx.fill();  
+                ctx.rotate((Math.PI * 2) / 3);  
+            }  
+  
+            // Center Dot  
+            ctx.beginPath();  
+            ctx.arc(0, 0, 2, 0, Math.PI * 2);  
+            ctx.fillStyle = '#590d22';  
+            ctx.fill();  
+  
+            ctx.restore();  
+        }  
+  
+        class Rose {  
+            constructor(x, y, isBurst = false) {  
+                this.x = x || Math.random() * width;  
+                this.y = y || -40; // Start slightly above screen  
+                // If it's a burst from click, speed varies more  
+                this.speedY = isBurst ? (Math.random() * 4 + 2) : (Math.random() * 1.5 + 0.5);  
+                this.speedX = isBurst ? (Math.random() * 6 - 3) : (Math.random() * 1 - 0.5);  
+                this.size = Math.random() * 15 + 12; // Size between 12 and 27  
+                this.color = roseColors[Math.floor(Math.random() * roseColors.length)];  
+                this.rotation = Math.random() * 360;  
+                this.rotationSpeed = (Math.random() - 0.5) * 2;  
+                this.opacity = 1;  
+                this.isBurst = isBurst;  
+            }  
+  
+            update() {  
+                this.y += this.speedY;  
+                this.x += this.speedX + Math.sin(this.y * 0.01); // Swaying effect  
+                this.rotation += this.rotationSpeed;  
+  
+                // If burst, fade out faster  
+                if (this.isBurst) {  
+                    this.speedY += 0.05; // Gravity  
+                    this.opacity -= 0.015;  
+                } else if (this.y > height + 40) {  
+                    // Reset if it falls off screen (only for ambient rain)  
+                    this.y = -40;  
+                    this.x = Math.random() * width;  
+                    this.speedY = Math.random() * 1.5 + 0.5;  
+                    this.opacity = 1;  
+                }  
+            }  
+  
+            draw() {  
+                if (this.opacity <= 0) return;  
+                  
+                ctx.save();  
+                ctx.translate(this.x, this.y);  
+                ctx.rotate((this.rotation * Math.PI) / 180);  
+                ctx.globalAlpha = this.opacity;  
+                  
+                // Use the custom draw function instead of simple shapes  
+                drawRoseShape(ctx, 0, 0, this.size, this.color);  
+  
+                ctx.restore();  
+            }  
+        }  
+  
+        // Initialize Roses  
+        function initRoses() {  
+            roses = [];  
+            // Create 50 ambient falling roses  
+            for (let i = 0; i < 50; i++) {  
+                const r = new Rose();  
+                r.y = Math.random() * height; // Scatter initially  
+                roses.push(r);  
+            }  
+        }  
+  
+        function animate() {  
+            ctx.clearRect(0, 0, width, height);  
+              
+            for (let i = roses.length - 1; i >= 0; i--) {  
+                const r = roses[i];  
+                r.update();  
+                r.draw();  
+                  
+                // Remove faded burst roses  
+                if (r.isBurst && r.opacity <= 0) {  
+                    roses.splice(i, 1);  
+                }  
+            }  
+            requestAnimationFrame(animate);  
+        }  
+  
+        // Burst Effect Function  
+        function createBurst(x, y) {  
+            for(let i=0; i<15; i++) {  
+                roses.push(new Rose(x, y, true));  
+            }  
+        }  
+  
+        /**  
+         * UI Interaction Logic  
+         */  
+        const openBtn = document.getElementById('openBtn');  
+        const letterCard = document.getElementById('letterCard');  
+        const closeBtn = document.getElementById('closeBtn');  
+        const burstBtn = document.getElementById('burstBtn');  
+  
+        // Open Letter  
+        openBtn.addEventListener('click', () => {  
+            openBtn.style.opacity = '0';  
+            openBtn.style.pointerEvents = 'none';  
+              
+            // Show card  
+            letterCard.classList.add('active');  
+              
+            // Trigger a celebration burst of roses  
+            const centerX = window.innerWidth / 2;  
+            const centerY = window.innerHeight / 2;  
+            createBurst(centerX, centerY - 100);  
+        });  
+  
+        // Close Letter  
+        closeBtn.addEventListener('click', () => {  
+            letterCard.classList.remove('active');  
+              
+            setTimeout(() => {  
+                openBtn.style.opacity = '1';  
+                openBtn.style.pointerEvents = 'all';  
+            }, 400); // Wait for transition  
+        });  
+  
+        // "Send Love" button inside letter  
+        burstBtn.addEventListener('click', () => {  
+            const rect = burstBtn.getBoundingClientRect();  
+            const x = rect.left + rect.width / 2;  
+            const y = rect.top + rect.height / 2;  
+            createBurst(x, y);  
+        });  
+  
+        // Global Tap Interaction  
+        window.addEventListener('mousedown', (e) => {  
+            // Only spawn roses if we aren't clicking a button (to prevent double bursts)  
+            if(e.target.tagName !== 'BUTTON' && !e.target.closest('.heart-wrapper')) {  
+                createBurst(e.clientX, e.clientY);  
+            }  
+        });  
+          
+        // Touch support for mobile  
+        window.addEventListener('touchstart', (e) => {  
+             if(e.target.tagName !== 'BUTTON' && !e.target.closest('.heart-wrapper')) {  
+                const touch = e.touches[0];  
+                createBurst(touch.clientX, touch.clientY);  
+             }  
+        });  
+  
+        // Window Events  
+        window.addEventListener('resize', () => {  
+            resize();  
+            initRoses();  
+        });  
+  
+        // Start  
+        resize();  
+        initRoses();  
+        animate();  
+  
+    </script>  
+</body>  
+</html>
